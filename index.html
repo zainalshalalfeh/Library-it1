@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataCore Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --background: 220 20% 7%;
+      --foreground: 200 20% 92%;
+      --card: 220 18% 11%;
+      --card-foreground: 200 20% 92%;
+      --primary: 175 85% 50%;
+      --primary-foreground: 220 20% 7%;
+      --secondary: 220 15% 18%;
+      --secondary-foreground: 200 20% 85%;
+      --muted: 220 15% 15%;
+      --muted-foreground: 200 10% 55%;
+      --accent: 265 75% 60%;
+      --accent-foreground: 200 20% 95%;
+      --border: 220 15% 20%;
+      --ring: 175 85% 50%;
+      --radius: 0.75rem;
+      --neon-glow: 175 85% 50%;
+      --neon-purple: 265 75% 60%;
+      --neon-blue: 210 90% 55%;
+      --surface-glass: 220 15% 12%;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; border-color:hsl(var(--border)); }
+    body { background-color:hsl(var(--background)); color:hsl(var(--foreground)); font-family:'Tajawal',sans-serif; direction:rtl; min-height:100vh; }
+    h1,h2,h3,h4,h5,h6 { font-family:'Cairo',sans-serif; }
+    a { text-decoration:none; color:inherit; }
+
+    .neon-text { color:hsl(var(--primary)); text-shadow:0 0 10px hsl(var(--primary)/0.5),0 0 40px hsl(var(--primary)/0.2); }
+    .neon-border { border-color:hsl(var(--primary)/0.4); box-shadow:0 0 15px hsl(var(--primary)/0.1),inset 0 0 15px hsl(var(--primary)/0.05); }
+    .glass-card { background:hsl(var(--surface-glass)/0.6); backdrop-filter:blur(12px); border:1px solid hsl(var(--primary)/0.15); }
+    .gradient-mesh { background:radial-gradient(ellipse at 20% 50%,hsl(var(--primary)/0.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,hsl(var(--neon-purple)/0.08) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,hsl(var(--neon-blue)/0.05) 0%,transparent 50%); }
+    .container { max-width:1400px; margin:0 auto; padding:0 1rem; }
+
+    @keyframes pulse-glow { 0%,100%{opacity:0.4} 50%{opacity:1} }
+    .animate-pulse-glow { animation:pulse-glow 3s ease-in-out infinite; }
+
+    .header { border-bottom:1px solid hsl(var(--border)/0.5); }
+    .header .container { display:flex; align-items:center; justify-content:space-between; padding-top:1rem; padding-bottom:1rem; }
+    .header-logo { display:flex; align-items:center; gap:0.75rem; }
+    .header-icon { width:40px; height:40px; border-radius:var(--radius); background:hsl(var(--primary)/0.1); display:flex; align-items:center; justify-content:center; color:hsl(var(--primary)); }
+    .header-title { font-family:'Cairo',sans-serif; font-weight:700; font-size:1.125rem; }
+    .header-stats { display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:hsl(var(--muted-foreground)); }
+
+    .hero { padding:4rem 0 6rem; position:relative; overflow:hidden; text-align:center; }
+    .hero-blob { position:absolute; border-radius:50%; filter:blur(48px); }
+    .hero-blob-1 { top:5rem; left:25%; width:18rem; height:18rem; background:hsl(var(--primary)/0.05); }
+    .hero-blob-2 { bottom:2.5rem; right:25%; width:24rem; height:24rem; background:hsl(var(--accent)/0.05); animation-delay:1.5s; }
+    .hero-badge { display:inline-flex; align-items:center; gap:0.5rem; padding:0.5rem 1rem; border-radius:9999px; font-size:0.875rem; color:hsl(var(--primary)); margin-bottom:1.5rem; }
+    .hero-badge-dot { width:0.5rem; height:0.5rem; border-radius:50%; background:hsl(var(--primary)); }
+    .hero h1 { font-weight:900; font-size:2.5rem; line-height:1.2; }
+    @media(min-width:768px) { .hero h1{font-size:3.75rem} .hero{padding:6rem 0} }
+    @media(min-width:1024px) { .hero h1{font-size:4.5rem} }
+    .hero-desc { color:hsl(var(--muted-foreground)); font-size:1.125rem; margin-top:1.5rem; max-width:42rem; margin-left:auto; margin-right:auto; line-height:1.8; }
+
+    .search-wrap { margin-top:2.5rem; max-width:32rem; margin-left:auto; margin-right:auto; position:relative; }
+    .search-wrap svg { position:absolute; right:1rem; top:50%; transform:translateY(-50%); color:hsl(var(--muted-foreground)); }
+    .search-input { width:100%; padding:0.875rem 3rem 0.875rem 1rem; border-radius:0.75rem; background:hsl(var(--card)); border:1px solid hsl(var(--border)); color:hsl(var(--foreground)); font-family:'Tajawal',sans-serif; font-size:1rem; outline:none; transition:border-color 0.2s,box-shadow 0.2s; }
+    .search-input::placeholder { color:hsl(var(--muted-foreground)); }
+    .search-input:focus { border-color:hsl(var(--primary)); box-shadow:0 0 0 2px hsl(var(--primary)/0.3); }
+
+    .categories-section { padding-bottom:5rem; }
+    .categories-section>div>h2 { font-weight:700; font-size:1.5rem; margin-bottom:2rem; text-align:center; }
+    .categories-grid { display:grid; grid-template-columns:1fr; gap:1rem; }
+    @media(min-width:640px){.categories-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:1024px){.categories-grid{grid-template-columns:repeat(3,1fr)}}
+    @media(min-width:1280px){.categories-grid{grid-template-columns:repeat(4,1fr)}}
+
+    .category-card { border-radius:0.75rem; padding:1.5rem; cursor:pointer; transition:all 0.3s ease; }
+    .category-card:hover { transform:translateY(-4px); box-shadow:0 0 30px hsl(var(--primary)/0.2),0 8px 32px hsl(220 20% 0%/0.4); border-color:hsl(var(--primary)/0.5); }
+    .category-card-icon { width:3.5rem; height:3.5rem; border-radius:0.75rem; display:flex; align-items:center; justify-content:center; margin-bottom:1rem; transition:transform 0.3s; color:hsl(var(--primary)); }
+    .category-card:hover .category-card-icon { transform:scale(1.1); }
+    .category-card h3 { font-weight:700; font-size:1.125rem; transition:color 0.3s; }
+    .category-card:hover h3 { color:hsl(var(--primary)); }
+    .category-card p { color:hsl(var(--muted-foreground)); font-size:0.875rem; margin-top:0.5rem; line-height:1.8; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .category-card-meta { margin-top:1rem; display:flex; align-items:center; gap:0.5rem; font-size:0.75rem; color:hsl(var(--primary)/0.7); }
+    .category-card-meta .sep { color:hsl(var(--muted-foreground)); }
+
+    .back-btn { display:inline-flex; align-items:center; gap:0.5rem; color:hsl(var(--muted-foreground)); background:none; border:none; cursor:pointer; font-family:'Tajawal',sans-serif; font-size:1rem; margin-bottom:2rem; transition:color 0.2s; }
+    .back-btn:hover { color:hsl(var(--primary)); }
+    .category-header { display:flex; align-items:center; gap:1rem; margin-bottom:2rem; }
+    .category-header-icon { width:4rem; height:4rem; border-radius:0.75rem; display:flex; align-items:center; justify-content:center; color:hsl(var(--primary)); }
+    .category-header h1 { font-weight:700; font-size:1.875rem; }
+    .category-header p { color:hsl(var(--muted-foreground)); margin-top:0.25rem; }
+
+    .books-grid { display:grid; grid-template-columns:1fr; gap:1rem; }
+    @media(min-width:768px){.books-grid{grid-template-columns:repeat(2,1fr)}}
+
+    .book-card { display:block; border-radius:var(--radius); padding:1.25rem; transition:all 0.3s ease; }
+    .book-card:hover { transform:translateY(-4px); box-shadow:0 0 30px hsl(var(--primary)/0.2),0 8px 32px hsl(220 20% 0%/0.4); border-color:hsl(var(--primary)/0.5); }
+    .book-card-inner { display:flex; align-items:flex-start; gap:1rem; }
+    .book-card-thumb { flex-shrink:0; width:3rem; height:4rem; border-radius:0.375rem; background:linear-gradient(to bottom,hsl(var(--primary)/0.2),hsl(var(--accent)/0.2)); display:flex; align-items:center; justify-content:center; color:hsl(var(--primary)); }
+    .book-card-content { flex:1; min-width:0; }
+    .book-card-title-row { display:flex; align-items:center; gap:0.5rem; }
+    .book-card-title-row h3 { font-weight:700; font-size:1rem; line-height:1.6; transition:color 0.3s; }
+    .book-card:hover h3 { color:hsl(var(--primary)); }
+    .book-card-title-row .ext-icon { flex-shrink:0; color:hsl(var(--muted-foreground)); transition:color 0.3s; }
+    .book-card:hover .ext-icon { color:hsl(var(--primary)); }
+    .book-card-author { color:hsl(var(--muted-foreground)); font-size:0.875rem; margin-top:0.25rem; }
+    .book-card-desc { color:hsl(var(--secondary-foreground)); font-size:0.875rem; margin-top:0.5rem; line-height:1.6; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+    .footer { border-top:1px solid hsl(var(--border)/0.5); padding:2rem 0; text-align:center; font-size:0.875rem; color:hsl(var(--muted-foreground)); }
+    .empty-state { text-align:center; padding:4rem 0; color:hsl(var(--muted-foreground)); font-size:1.125rem; }
+
+    .grad-red-orange{background:linear-gradient(to bottom right,hsl(0 80% 60%/0.2),hsl(30 80% 55%/0.2))}
+    .grad-blue-cyan{background:linear-gradient(to bottom right,hsl(220 80% 60%/0.2),hsl(190 80% 55%/0.2))}
+    .grad-purple-pink{background:linear-gradient(to bottom right,hsl(270 80% 60%/0.2),hsl(330 80% 55%/0.2))}
+    .grad-green-emerald{background:linear-gradient(to bottom right,hsl(140 60% 50%/0.2),hsl(160 60% 45%/0.2))}
+    .grad-cyan-teal{background:linear-gradient(to bottom right,hsl(190 80% 55%/0.2),hsl(170 60% 45%/0.2))}
+    .grad-indigo-blue{background:linear-gradient(to bottom right,hsl(240 60% 60%/0.2),hsl(220 80% 60%/0.2))}
+    .grad-yellow-amber{background:linear-gradient(to bottom right,hsl(50 80% 55%/0.2),hsl(38 80% 55%/0.2))}
+    .grad-pink-rose{background:linear-gradient(to bottom right,hsl(330 80% 60%/0.2),hsl(350 70% 55%/0.2))}
+    .grad-slate-zinc{background:linear-gradient(to bottom right,hsl(215 15% 50%/0.2),hsl(240 5% 50%/0.2))}
+    .grad-orange-red{background:linear-gradient(to bottom right,hsl(30 80% 55%/0.2),hsl(0 80% 60%/0.2))}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    var icons = {
+      Library: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="18" x="3" y="3" rx="1"/><path d="M7 3v18"/><path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z"/></svg>',
+      BookOpen: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+      BookOpenLg: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+      Search: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+      ArrowRight: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+      ExternalLink: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+      Shield: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+      Code: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+      Brain: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M19.938 10.5a4 4 0 0 1 .585.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M19.967 17.484A4 4 0 0 1 18 18"/></svg>',
+      FolderKanban: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg>',
+      Globe: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+      Smartphone: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>',
+      Gamepad2: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1.803 0 2.819-.778 4-2l1.414-1.414A2 2 0 0 1 11.828 15h.344a2 2 0 0 1 1.414.586L15 17c1.181 1.222 2.197 2 4 2a3 3 0 0 0 3-3c0-1.544-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>',
+      Clapperboard: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+      Monitor: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>',
+      Wrench: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+    };
+
+    var gradientMap = {
+      "cybersecurity":"grad-red-orange","programming":"grad-blue-cyan","ai":"grad-purple-pink",
+      "project-management":"grad-green-emerald","web-development":"grad-cyan-teal","app-development":"grad-indigo-blue",
+      "game-development":"grad-yellow-amber","animation":"grad-pink-rose","systems":"grad-slate-zinc","tech-support":"grad-orange-red"
+    };
+
+    var categories = [
+      {id:"cybersecurity",title:"الأمن السيبراني",description:"حماية الأنظمة والشبكات من الهجمات الإلكترونية والتهديدات الرقمية",icon:"Shield",books:[
+        {id:"cs1",title:"الأمن السيبراني - تعلم من الصفر حتى الاحتراف",author:"CybersCourse",description:"دليل شامل لفهم مبادئ الأمن السيبراني وأهم التقنيات المستخدمة في الحماية",url:"https://cyberscourse.com/cybersecurity-book/"},
+        {id:"cs2",title:"القرصنة الإلكترونية وأمن المعلومات",author:"أحمد المشد",description:"كتاب شامل عن تقنيات القرصنة الإلكترونية وأساليب الحماية منها",url:"https://www.moswrat.com/books_view_50382.html"},
+        {id:"cs3",title:"التشفير وأمن المعلومات",author:"متعدد",description:"فهم خوارزميات التشفير وتطبيقاتها في حماية البيانات والمعلومات",url:"https://arabicpdfs.com/"},
+        {id:"cs4",title:"أساسيات أمن المعلومات",author:"OWASP",description:"دليل أساسيات أمن تطبيقات الويب والبنية التحتية",url:"https://owasp.org/www-project-web-security-testing-guide/"}
+      ]},
+      {id:"programming",title:"البرمجة",description:"تعلم لغات البرمجة المختلفة وأساليب تطوير البرمجيات",icon:"Code",books:[
+        {id:"pr1",title:"البرمجة بلغة بايثون",author:"أكاديمية حسوب",description:"كتاب شامل لتعلم لغة بايثون من الصفر حتى الاحتراف",url:"https://harmash.com/books/hsoub-python"},
+        {id:"pr2",title:"البرمجة من الصفر إلى الاحتراف بلغة Python",author:"أحمد بوشفرة",description:"رحلة شاملة في عالم بايثون مع تطبيقات عملية",url:"https://www.ahmedbouchefra.com/pybook/"},
+        {id:"pr3",title:"تعلم بايثون بأقل من أسبوع",author:"أحمد الخطيب",description:"دليلك لتعلم لغة بايثون من الصفر وإنشاء برامج عملية",url:"https://ahmad-khatib.com/books/learn-python-in-less-than-a-week-arabic-edition/"},
+        {id:"pr4",title:"البرمجة بلغة بايثون - كتب عربية حرة",author:"DigitalOcean",description:"ترجمة عربية لكتاب How to Code in Python",url:"https://librebooks.org/how-to-code-in-python-arabic/"}
+      ]},
+      {id:"ai",title:"الذكاء الاصطناعي",description:"تعلم الآلة والتعلم العميق ومعالجة اللغات الطبيعية",icon:"Brain",books:[
+        {id:"ai1",title:"الذكاء الاصطناعي للجميع",author:"د. علاء طعيمة",description:"كتاب شامل يمزج بين الأسلوب العلمي والحواري المبسط في شرح الذكاء الاصطناعي",url:"https://dlarabic.com/"},
+        {id:"ai2",title:"التعلم العميق: المبادئ والمفاهيم والمناهج",author:"د. علاء طعيمة",description:"الشبكات العصبية والتعلم العميق بالعربية",url:"https://dlarabic.com/"},
+        {id:"ai3",title:"256 سؤال وجواب في التعلم الآلي والتعلم العميق",author:"د. علاء طعيمة",description:"أسئلة وأجوبة شاملة في التعلم الآلي وعلم البيانات",url:"https://dlarabic.com/"},
+        {id:"ai4",title:"الذكاء الاصطناعي",author:"عمر سليم",description:"كتاب شامل عن تاريخ وتطبيقات الذكاء الاصطناعي",url:"https://www.ktobati.com/"}
+      ]},
+      {id:"project-management",title:"إدارة المشاريع",description:"منهجيات إدارة المشاريع التقنية وأدوات التخطيط",icon:"FolderKanban",books:[
+        {id:"pm1",title:"ITSM.express - إدارة خدمات تكنولوجيا المعلومات",author:"ITSM.express",description:"دليل شامل لإدارة خدمات IT بالعربية",url:"https://itsm.express/manual-v1.1-AR"},
+        {id:"pm2",title:"Scrum Guide بالعربية",author:"Ken Schwaber & Jeff Sutherland",description:"الدليل الرسمي لمنهجية Scrum مترجم للعربية",url:"https://scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-Arabic.pdf"},
+        {id:"pm3",title:"دليل Agile Practice Guide",author:"PMI",description:"دليل عملي لتطبيق المنهجيات الرشيقة في إدارة المشاريع",url:"https://www.pmi.org/disciplined-agile/agile"}
+      ]},
+      {id:"web-development",title:"تطوير المواقع",description:"تصميم وتطوير مواقع الويب الحديثة والتفاعلية",icon:"Globe",books:[
+        {id:"wd1",title:"تعلم تطوير الويب - MDN",author:"Mozilla",description:"مرجع شامل لتعلم HTML, CSS, JavaScript وتطوير الويب",url:"https://developer.mozilla.org/ar/docs/Learn"},
+        {id:"wd2",title:"React.js توثيق رسمي بالعربية",author:"Meta",description:"التوثيق الرسمي لمكتبة React لبناء واجهات المستخدم",url:"https://ar.react.dev/"},
+        {id:"wd3",title:"Eloquent JavaScript",author:"Marijn Haverbeke",description:"كتاب مجاني شامل لتعلم جافاسكريبت الحديثة",url:"https://eloquentjavascript.net/"},
+        {id:"wd4",title:"تعلم CSS بالعربية",author:"أكاديمية حسوب",description:"دليل شامل لتعلم CSS وتنسيق صفحات الويب",url:"https://wiki.hsoub.com/CSS"}
+      ]},
+      {id:"app-development",title:"تطوير التطبيقات",description:"بناء تطبيقات الهاتف المحمول لنظامي Android و iOS",icon:"Smartphone",books:[
+        {id:"ad1",title:"تعلم فلاتر Flutter بالعربي",author:"Connect4Techs",description:"كتاب شامل لبناء تطبيقات متعددة المنصات باستخدام Flutter",url:"https://connect4techs.com/"},
+        {id:"ad2",title:"Flutter Documentation",author:"Google",description:"التوثيق الرسمي لإطار عمل Flutter لتطوير التطبيقات",url:"https://docs.flutter.dev/"},
+        {id:"ad3",title:"Kotlin Documentation",author:"JetBrains",description:"التوثيق الرسمي للغة Kotlin لتطوير تطبيقات Android",url:"https://kotlinlang.org/docs/home.html"},
+        {id:"ad4",title:"React Native Documentation",author:"Meta",description:"التوثيق الرسمي لإطار React Native لتطوير التطبيقات",url:"https://reactnative.dev/docs/getting-started"}
+      ]},
+      {id:"game-development",title:"تطوير الألعاب",description:"تصميم وبرمجة ألعاب الفيديو باستخدام محركات الألعاب",icon:"Gamepad2",books:[
+        {id:"gd1",title:"تعلم برمجة الألعاب بمحرك Unity3D",author:"عماد عارف التوي",description:"كتاب من جزئين لتعلم تطوير الألعاب باستخدام Unity و C#",url:"https://books-library.website/free-609656673-download"},
+        {id:"gd2",title:"Unreal Engine Documentation",author:"Epic Games",description:"التوثيق الرسمي لمحرك Unreal Engine لتطوير الألعاب",url:"https://docs.unrealengine.com/"},
+        {id:"gd3",title:"Unity Learn",author:"Unity Technologies",description:"منصة Unity التعليمية الرسمية مع دروس ومشاريع عملية",url:"https://learn.unity.com/"},
+        {id:"gd4",title:"Godot Engine Documentation",author:"Godot Community",description:"توثيق محرك Godot المجاني والمفتوح المصدر",url:"https://docs.godotengine.org/en/stable/"}
+      ]},
+      {id:"animation",title:"الرسوم المتحركة",description:"إنشاء الرسوم المتحركة ثنائية وثلاثية الأبعاد",icon:"Clapperboard",books:[
+        {id:"an1",title:"Blender Documentation",author:"Blender Foundation",description:"التوثيق الرسمي لبرنامج Blender للنمذجة والتحريك ثلاثي الأبعاد",url:"https://docs.blender.org/manual/en/latest/"},
+        {id:"an2",title:"Blender Fundamentals",author:"Blender Foundation",description:"سلسلة تعليمية رسمية لأساسيات Blender",url:"https://www.blender.org/support/tutorials/"},
+        {id:"an3",title:"The Book of Shaders",author:"Patricio Gonzalez Vivo",description:"دليل تفاعلي لتعلم برمجة الرسوميات والشيدرز",url:"https://thebookofshaders.com/"},
+        {id:"an4",title:"Animator's Survival Kit - Resources",author:"Richard Williams",description:"موارد ومبادئ الرسوم المتحركة الكلاسيكية",url:"https://www.animatorislandtutorials.com/"}
+      ]},
+      {id:"systems",title:"استخدام الأنظمة",description:"أنظمة التشغيل وإدارة البنية التحتية التقنية",icon:"Monitor",books:[
+        {id:"sy1",title:"الإدارة المتقدمة لجنو/لينكس",author:"كتب عربية حرة",description:"كتاب متقدم في إدارة خوادم Linux وسطر الأوامر",url:"https://librebooks.org/gnu-linux-advanced-administration/"},
+        {id:"sy2",title:"إدارة اللينكس",author:"أحمد نجيب الشهاوي",description:"كتاب شامل عن إدارة نظام Linux",url:"https://www.alarabimag.com/"},
+        {id:"sy3",title:"AWS Documentation",author:"Amazon",description:"التوثيق الرسمي لخدمات الحوسبة السحابية من أمازون",url:"https://docs.aws.amazon.com/"},
+        {id:"sy4",title:"Azure Documentation",author:"Microsoft",description:"التوثيق الرسمي لمنصة Microsoft Azure السحابية",url:"https://learn.microsoft.com/en-us/azure/"}
+      ]},
+      {id:"tech-support",title:"الدعم الفني وإدارة الأنظمة",description:"صيانة الأجهزة والدعم التقني وإدارة البنية التحتية",icon:"Wrench",books:[
+        {id:"ts1",title:"ITSM.express بالعربية",author:"ITSM Community",description:"إطار عمل لإدارة خدمات تكنولوجيا المعلومات",url:"https://itsm.express/manual-v1.1-AR"},
+        {id:"ts2",title:"CompTIA A+ Study Resources",author:"CompTIA",description:"مواد دراسية لشهادة CompTIA A+ في الدعم الفني",url:"https://www.comptia.org/certifications/a"},
+        {id:"ts3",title:"Cisco Networking Academy",author:"Cisco",description:"أكاديمية سيسكو لتعلم الشبكات والدعم الفني",url:"https://www.netacad.com/"},
+        {id:"ts4",title:"إدارة العمليات في أنظمة التشغيل",author:"عبدالله شحاته",description:"تقنيات تشخيص وحل مشاكل الأجهزة والبرمجيات",url:"https://www.alarabimag.com/"}
+      ]}
+    ];
+
+    var selectedCategory = null;
+    var searchQuery = "";
+
+    function render() {
+      var app = document.getElementById("app");
+      if (selectedCategory) {
+        var cat = categories.find(function(c){return c.id === selectedCategory});
+        app.innerHTML = renderCategorySection(cat);
+        attachCategoryEvents();
+      } else {
+        app.innerHTML = renderHome();
+        attachHomeEvents();
+      }
+    }
+
+    function renderHome() {
+      var filtered = categories.filter(function(c) {
+        return c.title.indexOf(searchQuery) !== -1 ||
+          c.description.indexOf(searchQuery) !== -1 ||
+          c.books.some(function(b){return b.title.indexOf(searchQuery) !== -1 || b.author.indexOf(searchQuery) !== -1});
+      });
+      var totalBooks = categories.reduce(function(sum,c){return sum + c.books.length},0);
+      var cardsHtml = filtered.map(function(c){return renderCategoryCard(c)}).join("");
+      var emptyHtml = filtered.length === 0 ? '<div class="empty-state">لم يتم العثور على نتائج</div>' : '';
+
+      return '<div class="gradient-mesh" style="min-height:100vh">' +
+        '<header class="header glass-card"><div class="container">' +
+          '<div class="header-logo">' +
+            '<div class="header-icon neon-border">' + icons.Library + '</div>' +
+            '<h2 class="header-title"><span class="neon-text">DataCore</span> Library</h2>' +
+          '</div>' +
+          '<div class="header-stats">' + icons.BookOpen + '<span>' + totalBooks + ' كتاب</span><span style="margin:0 0.25rem">•</span><span>' + categories.length + ' قسم</span></div>' +
+        '</div></header>' +
+        '<section class="hero">' +
+          '<div class="hero-blob hero-blob-1 animate-pulse-glow"></div>' +
+          '<div class="hero-blob hero-blob-2 animate-pulse-glow"></div>' +
+          '<div class="container" style="position:relative;z-index:10">' +
+            '<div class="hero-badge glass-card neon-border"><span class="hero-badge-dot animate-pulse-glow"></span>مكتبة متخصصة في تكنولوجيا المعلومات</div>' +
+            '<h1>المكتبة الإلكترونية<br/><span class="neon-text">لتكنولوجيا المعلومات</span></h1>' +
+            '<p class="hero-desc">اكتشف مجموعة شاملة من الكتب العربية في مختلف مجالات تكنولوجيا المعلومات</p>' +
+            '<div class="search-wrap">' + icons.Search + '<input id="searchInput" type="text" class="search-input" placeholder="ابحث عن كتاب أو قسم..." value="' + searchQuery + '" /></div>' +
+          '</div>' +
+        '</section>' +
+        '<section class="categories-section"><div class="container">' +
+          '<h2>تصفح الأقسام</h2>' +
+          '<div class="categories-grid">' + cardsHtml + '</div>' + emptyHtml +
+        '</div></section>' +
+        '<footer class="footer"><div class="container"><p> DataCore Library — مرجعك الشامل في تكنولوجيا المعلومات</p></div></footer>' +
+      '</div>';
+    }
+
+    function renderCategoryCard(cat) {
+      var gradClass = gradientMap[cat.id] || "grad-blue-cyan";
+      return '<div class="category-card glass-card" data-category="' + cat.id + '">' +
+        '<div class="category-card-icon ' + gradClass + '">' + (icons[cat.icon]||'') + '</div>' +
+        '<h3>' + cat.title + '</h3>' +
+        '<p>' + cat.description + '</p>' +
+        '<div class="category-card-meta"><span>' + cat.books.length + ' كتاب</span><span class="sep">•</span><span style="color:hsl(var(--muted-foreground))">اضغط للتصفح</span></div>' +
+      '</div>';
+    }
+
+    function renderCategorySection(cat) {
+      var gradClass = gradientMap[cat.id] || "grad-blue-cyan";
+      var booksHtml = cat.books.map(function(b){return renderBookCard(b)}).join("");
+      return '<div class="gradient-mesh" style="min-height:100vh"><div class="container" style="padding-top:2rem;padding-bottom:2rem">' +
+        '<button class="back-btn" id="backBtn">' + icons.ArrowRight + ' العودة للأقسام</button>' +
+        '<div class="category-header">' +
+          '<div class="category-header-icon ' + gradClass + '">' + (icons[cat.icon]||'') + '</div>' +
+          '<div><h1>' + cat.title + '</h1><p>' + cat.description + '</p></div>' +
+        '</div>' +
+        '<div class="books-grid">' + booksHtml + '</div>' +
+      '</div></div>';
+    }
+
+    function renderBookCard(book) {
+      return '<a href="' + book.url + '" target="_blank" rel="noopener noreferrer" class="book-card glass-card">' +
+        '<div class="book-card-inner">' +
+          '<div class="book-card-thumb neon-border">' + icons.BookOpenLg + '</div>' +
+          '<div class="book-card-content">' +
+            '<div class="book-card-title-row"><h3>' + book.title + '</h3><span class="ext-icon">' + icons.ExternalLink + '</span></div>' +
+            '<p class="book-card-author">' + book.author + '</p>' +
+            '<p class="book-card-desc">' + book.description + '</p>' +
+          '</div>' +
+        '</div>' +
+      '</a>';
+    }
+
+    function attachHomeEvents() {
+      var input = document.getElementById("searchInput");
+      if (input) {
+        input.addEventListener("input", function(e) {
+          searchQuery = e.target.value;
+          render();
+          var newInput = document.getElementById("searchInput");
+          if (newInput) { newInput.focus(); newInput.setSelectionRange(searchQuery.length, searchQuery.length); }
+        });
+      }
+      var cards = document.querySelectorAll(".category-card");
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].addEventListener("click", function() {
+          selectedCategory = this.getAttribute("data-category");
+          render();
+          window.scrollTo(0,0);
+        });
+      }
+    }
+
+    function attachCategoryEvents() {
+      var backBtn = document.getElementById("backBtn");
+      if (backBtn) {
+        backBtn.addEventListener("click", function() {
+          selectedCategory = null;
+          render();
+        });
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
